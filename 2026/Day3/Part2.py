@@ -1,3 +1,5 @@
+import timeit
+
 filePath = "Forest.txt"
 
 def debugPrint(forest, i, j, s, t):
@@ -19,52 +21,53 @@ def debugPrint(forest, i, j, s, t):
             print(char, end="")
         print()
     print()
-
-    
-
-with open(filePath, "r") as file:
-    forestFileContent = file.read()
-    forestLines = forestFileContent.splitlines()
-    forest = [[1 if spot == "#" else 0 for spot in line ] for line in forestLines]
-    forestRowsCount=len(forest)
-    forestColumnsCount = len(forest[0])
-    squaresCount = 0
-    for i in range(0, forestRowsCount - 1):
-        for j in range(0, forestColumnsCount - 1):
-            if forest[i][j] == 0:
-                continue
-            # Check aligned squares
-            alignedSquareSideLengthUpperbound = min(forestRowsCount - i, forestColumnsCount - j)
-            for k in range(1, alignedSquareSideLengthUpperbound):
-                otherVerticesCount = forest[i + k][j] + forest[i + k][j + k] + forest[i][j + k]
-                if otherVerticesCount != 3:
+ 
+def solver():
+    with open(filePath, "r") as file:
+        forestFileContent = file.read()
+        forestLines = forestFileContent.splitlines()
+        forest = [[1 if spot == "#" else 0 for spot in line ] for line in forestLines]
+        forestRowsCount=len(forest)
+        forestColumnsCount = len(forest[0])
+        squaresCount = 0
+        for i in range(0, forestRowsCount - 1):
+            for j in range(0, forestColumnsCount - 1):
+                if forest[i][j] == 0:
                     continue
-                squaresCount = squaresCount + 1
-                #print("Square number " + str(squaresCount) + " found!")
-                #debugPrint(forest, i, j, 0, k)
-            # Check rotated squares
-            rotatedSquaredMaxRowIndex = min(j + 1, forestRowsCount - i)
-            rotatedSquareMaxColumnIndex = min(forestColumnsCount - j, forestRowsCount - i)
-            
-            for s in range(1, rotatedSquaredMaxRowIndex):
-                for t in range(1, rotatedSquareMaxColumnIndex):
-                    if i + s + t >= forestRowsCount:
-                        break 
-                    u = i + s
-                    v = j + t
-                    otherVerticesCount = forest[u][v]
-                    u = u + t
-                    v = v - s
-                    otherVerticesCount = otherVerticesCount + forest[u][v]
-                    u = u - s
-                    v = v - t
-                    otherVerticesCount = otherVerticesCount + forest[u][v]
-
+                # Check aligned squares
+                alignedSquareSideLengthUpperbound = min(forestRowsCount - i, forestColumnsCount - j)
+                for k in range(1, alignedSquareSideLengthUpperbound):
+                    otherVerticesCount = forest[i + k][j] + forest[i + k][j + k] + forest[i][j + k]
                     if otherVerticesCount != 3:
                         continue
                     squaresCount = squaresCount + 1
                     #print("Square number " + str(squaresCount) + " found!")
-                    #debugPrint(forest, i, j, s, t)
-            
+                    #debugPrint(forest, i, j, 0, k)
+                # Check rotated squares
+                rotatedSquaredMaxRowIndex = min(j + 1, forestRowsCount - i)
+                rotatedSquareMaxColumnIndex = min(forestColumnsCount - j, forestRowsCount - i)
+                
+                for s in range(1, rotatedSquaredMaxRowIndex):
+                    for t in range(1, rotatedSquareMaxColumnIndex):
+                        if i + s + t >= forestRowsCount:
+                            break 
+                        u = i + s
+                        v = j + t
+                        otherVerticesCount = forest[u][v]
+                        u = u + t
+                        v = v - s
+                        otherVerticesCount = otherVerticesCount + forest[u][v]
+                        u = u - s
+                        v = v - t
+                        otherVerticesCount = otherVerticesCount + forest[u][v]
 
-    print("The number of squares is  " + str(squaresCount))
+                        if otherVerticesCount != 3:
+                            continue
+                        squaresCount = squaresCount + 1
+                        #print("Square number " + str(squaresCount) + " found!")
+                        #debugPrint(forest, i, j, s, t)
+                
+
+        #print("The number of squares is  " + str(squaresCount))
+
+print(timeit.timeit(solver, number=1))
